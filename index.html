@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>VOCHUY PPOB & SSM - Digital Transaction</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root {
+    --primary: #4f46e5;
+    --primary-dark: #3730a3;
+    --primary-light: #818cf8;
+    --success: #10b981;
+    --success-light: #d1fae5;
+    --warning: #f59e0b;
+    --danger: #ef4444;
+    --dark: #0f172a;
+    --dark-card: #1e293b;
+    --gray: #64748b;
+    --light-gray: #e2e8f0;
+    --white: #ffffff;
+    --shadow: 0 10px 40px rgba(0,0,0,0.3);
+    --shadow-sm: 0 2px 8px rgba(0,0,0,0.1);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+  body {
+    background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #312e81 100%);
+    min-height: 100vh;
+    color: var(--white);
+    padding: 20px;
+    background-attachment: fixed;
+  }
+
+  .app-container { max-width: 420px; margin: 0 auto; }
+
+  .app-header { text-align: center; padding: 20px 0 30px; }
+  .logo-mark {
+    width: 80px; height: 80px; margin: 0 auto 15px;
+    border-radius: 20px; overflow: hidden;
+    box-shadow: 0 8px 32px rgba(79, 70, 229, 0.4);
+    background: linear-gradient(135deg, #4f46e5, #7c3aed);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo-mark img { width: 100%; height: 100%; object-fit: cover; }
+  .app-title { font-size: 24px; font-weight: 800; letter-spacing: 2px; margin-bottom: 4px; }
+  .app-subtitle { font-size: 11px; color: var(--primary-light); font-weight: 500; letter-spacing: 1px; }
+
+  .balance-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px;
+  }
+  .balance-card {
+    background: linear-gradient(135deg, rgba(79,70,229,0.2), rgba(129,140,248,0.1));
+    backdrop-filter: blur(10px); border: 1px solid rgba(129,140,248,0.2);
+    border-radius: var(--radius); padding: 16px; position: relative; overflow: hidden;
+  }
+  .balance-card::before {
+    content: ''; position: absolute; top: -50%; right: -50%;
+    width: 100%; height: 100%;
+    background: radial-gradient(circle, rgba(129,140,248,0.15) 0%, transparent 70%);
+  }
+  .balance-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; margin-bottom: 10px; }
+  .balance-card.saldo .balance-icon { background: rgba(79, 70, 229, 0.3); color: var(--primary-light); }
+  .balance-card.profit .balance-icon { background: rgba(16, 185, 129, 0.3); color: var(--success); }
+  .balance-label { font-size: 11px; color: var(--gray); font-weight: 500; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .balance-value { font-size: 20px; font-weight: 700; color: var(--white); }
+
+  .section-card {
+    background: var(--dark-card); border-radius: var(--radius); padding: 20px;
+    margin-bottom: 16px; border: 1px solid rgba(255,255,255,0.05); box-shadow: var(--shadow);
+  }
+  .section-header { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .section-icon { width: 32px; height: 32px; background: linear-gradient(135deg, var(--primary), var(--primary-dark)); border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .section-title { font-size: 14px; font-weight: 600; }
+
+  .form-group { margin-bottom: 14px; }
+  .form-label { display: block; font-size: 12px; font-weight: 500; color: var(--gray); margin-bottom: 6px; padding-left: 4px; }
+  .input-wrapper { position: relative; }
+  .input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray); font-size: 14px; }
+  input, select { width: 100%; padding: 12px 14px 12px 40px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(255,255,255,0.08); border-radius: var(--radius-sm); color: var(--white); font-size: 14px; font-weight: 500; transition: all 0.3s ease; outline: none; }
+  input:focus, select:focus { border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); background: rgba(15, 23, 42, 0.8); }
+  input::placeholder { color: #475569; font-weight: 400; }
+  select { padding-left: 14px; appearance: none; cursor: pointer; }
+  .select-wrapper { position: relative; }
+  .select-wrapper::after { content: '\f107'; font-family: 'Font Awesome 6 Free'; font-weight: 900; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--gray); pointer-events: none; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* Type Selector */
+  .type-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+  .type-btn {
+    padding: 14px; border: 2px solid rgba(255,255,255,0.1); border-radius: var(--radius-sm);
+    background: rgba(15, 23, 42, 0.4); color: var(--gray); font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .type-btn.active {
+    border-color: var(--primary); background: linear-gradient(135deg, rgba(79,70,229,0.3), rgba(129,140,248,0.1));
+    color: var(--white); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+  }
+  .type-btn i { font-size: 16px; }
+
+  .btn { width: 100%; padding: 14px; border: none; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 10px; }
+  .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; box-shadow: 0 4px 16px rgba(79, 70, 229, 0.35); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(79, 70, 229, 0.5); }
+  .btn-success { background: linear-gradient(135deg, var(--success), #059669); color: white; box-shadow: 0 4px 16px rgba(16, 185, 129, 0.3); }
+  .btn-success:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4); }
+  .btn-outline { background: transparent; border: 1px solid rgba(255,255,255,0.15); color: var(--light-gray); }
+  .btn-outline:hover { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.25); }
+  .btn-info { background: linear-gradient(135deg, #0ea5e9, #0284c7); color: white; box-shadow: 0 4px 16px rgba(14, 165, 233, 0.3); }
+  .btn-info:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(14, 165, 233, 0.4); }
+  .btn-danger { background: linear-gradient(135deg, #ef4444, #dc2626); color: white; box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3); }
+  .btn-danger:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4); }
+
+  .btn-group { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .btn-group-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+  .btn-group-4 { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 8px; }
+
+  .receipt-container { display: none; margin-top: 24px; animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== RECEIPT STYLES - Compact 340px - SAME COLOR FOR BOTH ===== */
+  .struk-wrapper { width: 100%; max-width: 340px; margin: 0 auto; position: relative; }
+  .struk-wrapper::before {
+    content: ''; display: block; height: 10px;
+    background: linear-gradient(135deg, #fff 25%, transparent 25%) -5px 0, linear-gradient(225deg, #fff 25%, transparent 25%) -5px 0;
+    background-size: 10px 10px; background-color: transparent;
+  }
+  .struk {
+    width: 100%; max-width: 340px; background: white; padding: 18px 16px 16px;
+    color: #1e293b; box-shadow: 0 20px 60px rgba(0,0,0,0.4); position: relative; margin: 0 auto;
+  }
+  .struk::after {
+    content: ''; display: block; height: 10px;
+    background: linear-gradient(45deg, transparent 25%, #fff 25%) -5px 0, linear-gradient(-45deg, transparent 25%, #fff 25%) -5px 0;
+    background-size: 10px 10px; background-color: transparent;
+    position: absolute; bottom: -10px; left: 0; right: 0;
+  }
+
+  .receipt-header { text-align: center; margin-bottom: 12px; }
+  .receipt-logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 8px; }
+  .receipt-logo-img { width: 50px; height: 50px; border-radius: 12px; overflow: hidden; flex-shrink: 0; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.2); }
+  .receipt-logo-img img { width: 100%; height: 100%; object-fit: cover; }
+  .receipt-logo-text { text-align: left; }
+  .receipt-logo-text .main { font-size: 22px; font-weight: 800; color: #312e81; letter-spacing: 1.5px; line-height: 1.1; }
+  .receipt-logo-text .sub { font-size: 8px; color: #475569; font-weight: 600; letter-spacing: 0.3px; margin-top: 1px; }
+  .receipt-badge { display: inline-block; background: linear-gradient(135deg, #4f46e5, #3730a3); color: white; padding: 3px 14px; border-radius: 20px; font-size: 10px; font-weight: 700; letter-spacing: 1px; margin: 6px 0; }
+  .receipt-tagline { font-size: 10px; color: #4f46e5; font-weight: 500; }
+
+  .receipt-title { text-align: center; font-weight: 800; font-size: 14px; color: #0f172a; margin: 12px 0; padding: 8px 0; border-top: 1.5px dashed #94a3b8; border-bottom: 1.5px dashed #94a3b8; display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .receipt-title i { color: #4f46e5; font-size: 16px; }
+
+  .receipt-row { display: flex; justify-content: space-between; align-items: center; padding: 3px 0; font-size: 12px; }
+  .receipt-row .label { display: flex; align-items: center; gap: 8px; color: #475569; font-weight: 600; flex: 1; }
+  .receipt-row .label i { width: 18px; text-align: center; color: #4f46e5; font-size: 12px; }
+  .receipt-row .colon { color: #475569; font-weight: 600; margin: 0 6px; }
+  .receipt-row .value { color: #0f172a; font-weight: 700; text-align: right; flex: 1; font-size: 11px; }
+
+  .receipt-divider { border: none; border-top: 1.5px dashed #94a3b8; margin: 8px 0; }
+
+  /* STATUS STYLES - SAME FOR PPOB AND SSM */
+  .receipt-status {
+    text-align: center; padding: 6px 12px; border-radius: 6px;
+    font-weight: 700; font-size: 13px; margin: 10px 0;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    letter-spacing: 0.5px;
+  }
+  .receipt-status i { font-size: 14px; }
+
+  /* SUKSES - Green */
+  .receipt-status.status-sukses {
+    background: #d1fae5; color: #065f46;
+  }
+  /* PENDING - Yellow */
+  .receipt-status.status-pending {
+    background: #fef3c7; color: #92400e;
+  }
+  /* GAGAL - Red */
+  .receipt-status.status-gagal {
+    background: #fee2e2; color: #991b1b;
+  }
+
+  .receipt-keterangan { margin-top: 10px; }
+  .receipt-keterangan-title { font-size: 11px; font-weight: 800; color: #4f46e5; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .receipt-keterangan-row { display: flex; font-size: 11px; margin-bottom: 3px; align-items: center; }
+  .receipt-keterangan-row .label { width: 60px; color: #475569; font-weight: 600; }
+  .receipt-keterangan-row .colon { color: #475569; font-weight: 600; margin-right: 6px; }
+  .receipt-keterangan-row .value { color: #0f172a; font-weight: 700; flex: 1; font-size: 10px; word-break: break-all; }
+  .receipt-note { font-size: 9px; color: #64748b; margin-top: 6px; font-style: italic; }
+
+  .receipt-footer { text-align: center; margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed #94a3b8; }
+  .receipt-footer-text { color: #4f46e5; font-size: 11px; font-weight: 500; margin-bottom: 2px; }
+  .receipt-footer-brand { color: #312e81; font-size: 12px; font-weight: 800; letter-spacing: 0.5px; }
+
+  .receipt-features { display: flex; justify-content: space-around; margin: 12px 0; padding: 8px 0; border-top: 1px dashed #cbd5e1; border-bottom: 1px dashed #cbd5e1; }
+  .feature-item { text-align: center; flex: 1; }
+  .feature-item:not(:last-child) { border-right: 1px dashed #cbd5e1; }
+  .feature-icon { font-size: 18px; color: #4f46e5; margin-bottom: 3px; }
+  .feature-label { font-size: 8px; color: #475569; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+
+  .receipt-contact { background: linear-gradient(135deg, #4f46e5, #3730a3); color: white; padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 600; margin-top: 10px; }
+  .receipt-contact i { margin-right: 4px; font-size: 10px; }
+
+  /* History */
+  .history-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05); border-radius: var(--radius-sm); padding: 14px; margin-bottom: 10px; transition: all 0.3s ease; }
+  .history-item:hover { background: rgba(255,255,255,0.06); transform: translateX(4px); }
+  .history-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .history-id { font-size: 11px; color: var(--primary-light); font-weight: 600; font-family: monospace; }
+  .history-type { font-size: 9px; padding: 2px 6px; border-radius: 4px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+  .history-type.ppob { background: rgba(79, 70, 229, 0.2); color: var(--primary-light); }
+  .history-type.ssm { background: rgba(245, 158, 11, 0.2); color: var(--warning); }
+  .history-status { font-size: 10px; padding: 3px 8px; border-radius: 20px; font-weight: 600; }
+  .history-status.sukses { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+  .history-status.pending { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+  .history-status.gagal { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+  .history-detail { font-size: 13px; color: var(--light-gray); font-weight: 500; }
+  .history-price { font-size: 14px; font-weight: 700; color: var(--white); margin-top: 4px; }
+  .history-profit { font-size: 12px; color: var(--success); font-weight: 600; margin-top: 2px; }
+
+  .empty-state { text-align: center; padding: 40px 20px; color: var(--gray); }
+  .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.3; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: var(--dark-card); color: white; padding: 14px 24px;
+    border-radius: var(--radius-sm); font-size: 14px; font-weight: 500;
+    box-shadow: var(--shadow); border: 1px solid rgba(255,255,255,0.1);
+    z-index: 1000; opacity: 0;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  .toast i { color: var(--success); }
+
+  .loading-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(15, 23, 42, 0.9); display: none;
+    align-items: center; justify-content: center; z-index: 2000;
+    flex-direction: column; gap: 16px;
+  }
+  .loading-overlay.show { display: flex; }
+  .spinner { width: 48px; height: 48px; border: 4px solid rgba(79, 70, 229, 0.2); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .loading-text { color: white; font-size: 14px; font-weight: 500; }
+
+  /* Clear Modal */
+  .modal-overlay {
+    position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7); display: none;
+    align-items: center; justify-content: center; z-index: 3000;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal-box {
+    background: var(--dark-card); border-radius: var(--radius);
+    padding: 24px; max-width: 360px; width: 100%;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .modal-icon { font-size: 48px; color: var(--danger); margin-bottom: 16px; }
+  .modal-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .modal-desc { font-size: 14px; color: var(--gray); margin-bottom: 20px; }
+  .modal-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  @media print {
+    body { background: white; }
+    .app-container > *:not(.receipt-container) { display: none !important; }
+    .receipt-container { display: block !important; margin: 0; }
+    .struk-wrapper { box-shadow: none; max-width: 58mm; }
+    .struk { box-shadow: none; padding: 10px; }
+  }
+
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
+</style>
+<base target="_blank">
+</head>
+
+<body>
+
+<div class="app-container">
+
+  <div class="app-header">
+    <div class="logo-mark">
+      <img src="https://athars.space/uploads/ea3cfa06.jpg" alt="VC Logo" onerror="this.style.display='none'; this.parentElement.innerHTML='<div style=font-size:32px;font-weight:800;color:white;>VC</div>'">
+    </div>
+    <div class="app-title">VOCHUY</div>
+    <div class="app-subtitle">PT VOCHUY DIGITAL INDONESIA</div>
+  </div>
+
+  <div class="balance-grid">
+    <div class="balance-card saldo">
+      <div class="balance-icon"><i class="fas fa-wallet"></i></div>
+      <div class="balance-label">Saldo</div>
+      <div class="balance-value" id="saldo">Rp 0</div>
+    </div>
+    <div class="balance-card profit">
+      <div class="balance-icon"><i class="fas fa-chart-line"></i></div>
+      <div class="balance-label">Profit</div>
+      <div class="balance-value" id="profit">Rp 0</div>
+    </div>
+  </div>
+
+  <div class="section-card">
+    <div class="section-header">
+      <div class="section-icon"><i class="fas fa-plus-circle"></i></div>
+      <div class="section-title">Transaksi Baru</div>
+    </div>
+
+    <!-- Type Selector -->
+    <div class="type-selector">
+      <button class="type-btn active" id="btnPPOB" onclick="setType('PPOB')">
+        <i class="fas fa-receipt"></i> PPOB
+      </button>
+      <button class="type-btn" id="btnSSM" onclick="setType('SSM')">
+        <i class="fas fa-store"></i> SSM
+      </button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nama Pelanggan</label>
+      <div class="input-wrapper">
+        <i class="fas fa-user input-icon"></i>
+        <input id="nama" placeholder="Contoh: Budi Setiawan">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nomor Tujuan / ID</label>
+      <div class="input-wrapper">
+        <i class="fas fa-phone input-icon"></i>
+        <input id="tujuan" placeholder="Contoh: 0812 3456 7890">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Produk / Layanan</label>
+      <div class="input-wrapper">
+        <i class="fas fa-cube input-icon"></i>
+        <input id="produk" placeholder="Contoh: Pulsa Telkomsel">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nominal</label>
+      <div class="input-wrapper">
+        <i class="fas fa-signal input-icon"></i>
+        <input id="nominal" placeholder="Contoh: Rp 10.000">
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Harga Modal</label>
+        <div class="input-wrapper">
+          <i class="fas fa-tag input-icon"></i>
+          <input id="modal" type="number" placeholder="10000">
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Harga Jual</label>
+        <div class="input-wrapper">
+          <i class="fas fa-coins input-icon"></i>
+          <input id="harga" type="number" placeholder="10500">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Status Transaksi</label>
+      <div class="select-wrapper">
+        <select id="status">
+          <option value="SUKSES">SUKSES</option>
+          <option value="PENDING">PENDING</option>
+          <option value="GAGAL">GAGAL</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">SN / Token / Keterangan</label>
+      <div class="input-wrapper">
+        <i class="fas fa-key input-icon"></i>
+        <input id="ket" placeholder="Contoh: 1234567890...">
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="generate()">
+      <i class="fas fa-receipt"></i> Buat Struk
+    </button>
+
+    <div class="btn-group">
+      <button class="btn btn-success" onclick="simpan()">
+        <i class="fas fa-save"></i> Simpan
+      </button>
+      <button class="btn btn-outline" onclick="tambahSaldo()">
+        <i class="fas fa-plus"></i> Saldo
+      </button>
+    </div>
+  </div>
+
+  <!-- Receipt Preview -->
+  <div id="receiptContainer" class="receipt-container">
+    <div class="section-header" style="margin-bottom: 16px;">
+      <div class="section-icon"><i class="fas fa-eye"></i></div>
+      <div class="section-title">Preview Struk</div>
+    </div>
+
+    <!-- PPOB STRUK -->
+    <div class="struk-wrapper" id="strukPPOB">
+      <div id="struk" class="struk">
+        <div class="receipt-header">
+          <div class="receipt-logo">
+            <div class="receipt-logo-img">
+              <img src="https://athars.space/uploads/ea3cfa06.jpg" alt="VC" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, #6366f1, #4f46e5)'; this.parentElement.innerHTML='<div style=display:flex;align-items:center;justify-content:center;height:100%;color:white;font-size:20px;font-weight:800;>VC</div>'">
+            </div>
+            <div class="receipt-logo-text">
+              <div class="main">VOCHUY</div>
+              <div class="sub">PT VOCHUY DIGITAL INDONESIA</div>
+            </div>
+          </div>
+          <div class="receipt-badge">PPOB & SSM</div>
+          <div class="receipt-tagline">Solusi Transaksi Digital Cepat, Aman & Terpercaya</div>
+        </div>
+
+        <div class="receipt-title">
+          <i class="fas fa-receipt"></i>
+          STRUK TRANSAKSI PPOB
+        </div>
+
+        <div class="receipt-row"><div class="label"><i class="fas fa-id-card"></i> ID Transaksi</div><span class="colon">:</span><div class="value" id="o_id">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="far fa-calendar-alt"></i> Tanggal</div><span class="colon">:</span><div class="value" id="o_tgl">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="far fa-clock"></i> Waktu</div><span class="colon">:</span><div class="value" id="o_waktu">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-desktop"></i> Terminal</div><span class="colon">:</span><div class="value" id="o_terminal">VOCHUY001</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-user"></i> Pelanggan</div><span class="colon">:</span><div class="value" id="o_nama">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-phone-alt"></i> No. Tujuan</div><span class="colon">:</span><div class="value" id="o_tujuan">-</div></div>
+
+        <hr class="receipt-divider">
+
+        <div class="receipt-row"><div class="label"><i class="fas fa-cube"></i> PRODUK</div><span class="colon">:</span><div class="value" id="o_produk">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-wifi"></i> NOMINAL</div><span class="colon">:</span><div class="value" id="o_nominal">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-tag"></i> HARGA</div><span class="colon">:</span><div class="value" id="o_harga">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-coins"></i> ADMIN</div><span class="colon">:</span><div class="value" id="o_admin">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-check-circle"></i> STATUS</div><span class="colon">:</span><div class="value" id="o_status_text" style="color: #065f46; font-weight: 800;">SUKSES</div></div>
+
+        <div id="o_status_banner" class="receipt-status status-sukses"><i class="fas fa-check-circle"></i> SUKSES</div>
+
+        <hr class="receipt-divider">
+
+        <div class="receipt-keterangan">
+          <div class="receipt-keterangan-title">KETERANGAN</div>
+          <div class="receipt-keterangan-row"><div class="label">SN/ID</div><span class="colon">:</span><div class="value" id="o_sn">-</div></div>
+          <div class="receipt-keterangan-row"><div class="label">Operator</div><span class="colon">:</span><div class="value" id="o_operator">-</div></div>
+          <div class="receipt-note">Simpan struk ini sebagai bukti pembayaran yang sah.</div>
+        </div>
+
+        <hr class="receipt-divider">
+
+        <div class="receipt-footer">
+          <div class="receipt-footer-text">Terima kasih telah bertransaksi</div>
+          <div class="receipt-footer-brand">di VOCHUY DIGITAL INDONESIA</div>
+        </div>
+
+        <div class="receipt-features">
+          <div class="feature-item"><div class="feature-icon"><i class="fas fa-bolt"></i></div><div class="feature-label">CEPAT</div></div>
+          <div class="feature-item"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><div class="feature-label">AMAN</div></div>
+          <div class="feature-item"><div class="feature-icon"><i class="fas fa-award"></i></div><div class="feature-label">TERPERCAYA</div></div>
+          <div class="feature-item"><div class="feature-icon"><i class="fas fa-headset"></i></div><div class="feature-label">24/7 SUPPORT</div></div>
+        </div>
+
+        <div class="receipt-contact">
+          <span><i class="fab fa-whatsapp"></i> CS: 0812 2710 8559</span>
+          <span><i class="fas fa-globe"></i> www.vochuy.id</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SSM STRUK - SAME PURPLE COLOR WITH DYNAMIC STATUS -->
+    <div class="struk-wrapper" id="strukSSM" style="display:none;">
+      <div id="struk2" class="struk">
+        <div class="receipt-header">
+          <div class="receipt-logo">
+            <div class="receipt-logo-img">
+              <img src="https://athars.space/uploads/ea3cfa06.jpg" alt="VC" onerror="this.style.display='none'; this.parentElement.style.background='linear-gradient(135deg, #6366f1, #4f46e5)'; this.parentElement.innerHTML='<div style=display:flex;align-items:center;justify-content:center;height:100%;color:white;font-size:20px;font-weight:800;>VC</div>'">
+            </div>
+            <div class="receipt-logo-text">
+              <div class="main">VOCHUY</div>
+              <div class="sub">PT VOCHUY DIGITAL INDONESIA</div>
+            </div>
+          </div>
+          <div class="receipt-badge">PPOB & SSM</div>
+          <div class="receipt-tagline">Solusi Transaksi Digital Cepat, Aman & Terpercaya</div>
+        </div>
+
+        <div class="receipt-title">
+          <i class="fas fa-store"></i>
+          STRUK TRANSAKSI SSM
+        </div>
+
+        <div class="receipt-row"><div class="label"><i class="fas fa-id-card"></i> ID Transaksi</div><span class="colon">:</span><div class="value" id="s_id">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="far fa-calendar-alt"></i> Tanggal</div><span class="colon">:</span><div class="value" id="s_tgl">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="far fa-clock"></i> Waktu</div><span class="colon">:</span><div class="value" id="s_waktu">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-store"></i> Outlet</div><span class="colon">:</span><div class="value" id="s_outlet">VOCHUY001</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-user"></i> Pelanggan</div><span class="colon">:</span><div class="value" id="s_nama">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-phone-alt"></i> No. HP</div><span class="colon">:</span><div class="value" id="s_tujuan">-</div></div>
+
+        <hr class="receipt-divider">
+
+        <div class="receipt-row"><div class="label"><i class="fas fa-cube"></i> LAYANAN</div><span class="colon">:</span><div class="value" id="s_produk">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-wifi"></i> NOMINAL</div><span class="colon">:</span><div class="value" id="s_nominal">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-tag"></i> HARGA</div><span class="colon">:</span><div class="value" id="s_harga">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-percentage"></i> FEE</div><span class="colon">:</span><div class="value" id="s_fee">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-coins"></i> KOMISI</div><span class="colon">:</span><div class="value" id="s_komisi">-</div></div>
+        <div class="receipt-row"><div class="label"><i class="fas fa-check-circle"></i> STATUS</div><span class="colon">:</span><div class="value" id="s_status_text" style="color: #065f46; font-weight: 800;">SUKSES</div></div>
+
+        <div id="s_status_banner" class="receipt-status status-sukses"><i class="fas fa-check-circle"></i> SUKSES</div>
+
+        <hr class="receipt-divider">
+
+        <div class="receipt-keterangan">
+          <div class="receipt-keterangan-title">KETERANGAN</div>
+          <div class="receipt-keterangan-row"><div class="label">Ref ID</div><span class="colon">:</span><div class="value" id="s_ref">-</div></div>
+          <div class="receipt-keterangan-row"><div class="label">Kategori</div><span class="colon">:</span><div class="value" id="s_kategori">-</div></div>
+          <div class="receipt-keterangan-row"><div class="label">Keterangan</div><span class="colon">:</span><div class="value" id="s_ket">-</div></div>
+          <div class="receipt-note">Struk ini merupakan bukti transaksi yang sah.</div>
+        </div>
+
+        <hr class="receipt-divider">
+
+        <div class="receipt-footer">
+          <div class="receipt-footer-text">Terima kasih telah bertransaksi</div>
+          <div class="receipt-footer-brand">di VOCHUY DIGITAL INDONESIA</div>
+        </div>
+
+        <div class="receipt-features">
+          <div class="feature-item"><div class="feature-icon"><i class="fas fa-bolt"></i></div><div class="feature-label">CEPAT</div></div>
+          <div class="feature-item"><div class="feature-icon"><i class="fas fa-shield-alt"></i></div><div class="feature-label">AMAN</div></div>
+          <div class="feature-item"><div class="feature-icon"><i class="fas fa-award"></i></div><div class="feature-label">TERPERCAYA</div></div>
+          <div class="feature-item"><div class="feature-icon"><i class="fas fa-headset"></i></div><div class="feature-label">24/7 SUPPORT</div></div>
+        </div>
+
+        <div class="receipt-contact">
+          <span><i class="fab fa-whatsapp"></i> CS: 0812 2710 8559</span>
+          <span><i class="fas fa-globe"></i> www.vochuy.id</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-group-3" style="margin-top: 24px;">
+      <button class="btn btn-primary" onclick="printStruk()"><i class="fas fa-print"></i> Print</button>
+      <button class="btn btn-success" onclick="kirimWA()"><i class="fab fa-whatsapp"></i> WA</button>
+      <button class="btn btn-info" onclick="downloadStruk()"><i class="fas fa-download"></i> Simpan</button>
+    </div>
+  </div>
+
+  <!-- History -->
+  <div class="section-card" id="historySection" style="display:none;">
+    <div class="section-header">
+      <div class="section-icon"><i class="fas fa-history"></i></div>
+      <div class="section-title">Riwayat Transaksi</div>
+    </div>
+    <div id="history"></div>
+  </div>
+
+  <button class="btn btn-outline" onclick="toggleHistory()" style="margin-bottom: 10px;">
+    <i class="fas fa-history"></i> <span id="historyBtnText">Tampilkan Riwayat</span>
+  </button>
+
+  <button class="btn btn-danger" onclick="showClearModal()" style="margin-bottom: 40px;">
+    <i class="fas fa-trash-alt"></i> Reset Data
+  </button>
+
+</div>
+
+<!-- Clear Modal -->
+<div id="clearModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-icon"><i class="fas fa-exclamation-triangle"></i></div>
+    <div class="modal-title">Hapus Semua Data?</div>
+    <div class="modal-desc">Semua data transaksi, saldo, dan profit akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.</div>
+    <div class="modal-btns">
+      <button class="btn btn-outline" onclick="hideClearModal()">Batal</button>
+      <button class="btn btn-danger" onclick="clearAllData()">Hapus</button>
+    </div>
+  </div>
+</div>
+
+<div id="loadingOverlay" class="loading-overlay">
+  <div class="spinner"></div>
+  <div class="loading-text">Menyimpan struk...</div>
+</div>
+
+<div id="toast" class="toast">
+  <i class="fas fa-check-circle"></i>
+  <span id="toastMsg">Berhasil!</span>
+</div>
+
+<script>
+let currentData = {};
+let saldo = parseInt(localStorage.getItem("saldo")) || 0;
+let profit = parseInt(localStorage.getItem("profit")) || 0;
+let historyVisible = false;
+let currentType = 'PPOB';
+
+updateInfo();
+
+function formatRupiah(angka) {
+  if (!angka) return 'Rp 0';
+  return 'Rp ' + parseInt(angka).toLocaleString('id-ID');
+}
+
+function updateInfo() {
+  document.getElementById('saldo').innerText = formatRupiah(saldo);
+  document.getElementById('profit').innerText = formatRupiah(profit);
+}
+
+function showToast(msg, icon = 'fa-check-circle') {
+  const toast = document.getElementById('toast');
+  document.getElementById('toastMsg').innerText = msg;
+  toast.querySelector('i').className = 'fas ' + icon;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function showLoading(show) {
+  document.getElementById('loadingOverlay').classList.toggle('show', show);
+}
+
+function setType(type) {
+  currentType = type;
+  document.getElementById('btnPPOB').classList.toggle('active', type === 'PPOB');
+  document.getElementById('btnSSM').classList.toggle('active', type === 'SSM');
+
+  const produkInput = document.getElementById('produk');
+  const tujuanInput = document.getElementById('tujuan');
+  if (type === 'PPOB') {
+    produkInput.placeholder = 'Contoh: Pulsa Telkomsel';
+    tujuanInput.placeholder = 'Contoh: 0812 3456 7890';
+  } else {
+    produkInput.placeholder = 'Contoh: Token PLN';
+    tujuanInput.placeholder = 'Contoh: ID Pelanggan / No. Meter';
+  }
+}
+
+function tambahSaldo() {
+  let t = prompt("Masukkan jumlah saldo yang ingin ditambahkan:");
+  if (!t || isNaN(t)) return;
+  saldo += parseInt(t);
+  localStorage.setItem("saldo", saldo);
+  updateInfo();
+  showToast("Saldo berhasil ditambahkan!");
+}
+
+function generate() {
+  const now = new Date();
+  const idtrx = "VC" + now.getFullYear().toString().substr(2) + 
+                String(now.getMonth()+1).padStart(2,'0') + 
+                String(now.getDate()).padStart(2,'0') + 
+                String(Math.floor(Math.random() * 1000000)).padStart(6,'0');
+
+  let modalVal = parseInt(document.getElementById('modal').value) || 0;
+  let hargaVal = parseInt(document.getElementById('harga').value) || 0;
+  let adminVal = hargaVal - modalVal;
+
+  const nama = document.getElementById('nama').value || '-';
+  const tujuan = document.getElementById('tujuan').value || '-';
+  const produk = document.getElementById('produk').value || '-';
+  const nominal = document.getElementById('nominal').value || '-';
+  const status = document.getElementById('status').value;
+  const ket = document.getElementById('ket').value || '-';
+
+  let operator = '-';
+  const prodLower = produk.toLowerCase();
+  if (prodLower.includes('telkomsel')) operator = 'Telkomsel';
+  else if (prodLower.includes('xl')) operator = 'XL';
+  else if (prodLower.includes('indosat')) operator = 'Indosat';
+  else if (prodLower.includes('tri') || prodLower.includes('3')) operator = 'Tri';
+  else if (prodLower.includes('axis')) operator = 'Axis';
+  else if (prodLower.includes('smartfren')) operator = 'Smartfren';
+  else if (prodLower.includes('pln')) operator = 'PLN';
+  else if (prodLower.includes('bpjs')) operator = 'BPJS';
+  else if (prodLower.includes('pdam')) operator = 'PDAM';
+  else operator = produk.split(' ')[0] || '-';
+
+  currentData = {
+    id: idtrx,
+    type: currentType,
+    tgl: now.toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }),
+    waktu: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+    nama: nama,
+    tujuan: tujuan,
+    produk: produk,
+    nominal: nominal,
+    modal: modalVal,
+    harga: hargaVal,
+    admin: adminVal,
+    status: status,
+    ket: ket,
+    operator: operator,
+    timestamp: now.getTime()
+  };
+
+  if (currentType === 'PPOB') {
+    document.getElementById('strukPPOB').style.display = 'block';
+    document.getElementById('strukSSM').style.display = 'none';
+
+    document.getElementById('o_id').innerText = idtrx;
+    document.getElementById('o_tgl').innerText = currentData.tgl;
+    document.getElementById('o_waktu').innerText = currentData.waktu;
+    document.getElementById('o_nama').innerText = nama.toUpperCase();
+    document.getElementById('o_tujuan').innerText = tujuan;
+    document.getElementById('o_produk').innerText = produk;
+    document.getElementById('o_nominal').innerText = nominal;
+    document.getElementById('o_harga').innerText = formatRupiah(hargaVal);
+    document.getElementById('o_admin').innerText = formatRupiah(adminVal);
+    document.getElementById('o_sn').innerText = ket;
+    document.getElementById('o_operator').innerText = operator;
+
+    updateStatusBanner('o_status_banner', 'o_status_text', status);
+  } else {
+    document.getElementById('strukPPOB').style.display = 'none';
+    document.getElementById('strukSSM').style.display = 'block';
+
+    document.getElementById('s_id').innerText = idtrx;
+    document.getElementById('s_tgl').innerText = currentData.tgl;
+    document.getElementById('s_waktu').innerText = currentData.waktu;
+    document.getElementById('s_nama').innerText = nama.toUpperCase();
+    document.getElementById('s_tujuan').innerText = tujuan;
+    document.getElementById('s_produk').innerText = produk;
+    document.getElementById('s_nominal').innerText = nominal;
+    document.getElementById('s_harga').innerText = formatRupiah(hargaVal);
+
+    let feeVal = Math.round(adminVal * 0.1);
+    let komisiVal = adminVal - feeVal;
+    document.getElementById('s_fee').innerText = formatRupiah(feeVal);
+    document.getElementById('s_komisi').innerText = formatRupiah(komisiVal);
+
+    document.getElementById('s_ref').innerText = ket;
+    document.getElementById('s_kategori').innerText = operator;
+    document.getElementById('s_ket').innerText = 'Transaksi ' + produk + ' berhasil diproses';
+
+    updateStatusBanner('s_status_banner', 's_status_text', status);
+  }
+
+  document.getElementById('receiptContainer').style.display = 'block';
+  document.getElementById('receiptContainer').scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateStatusBanner(bannerId, textId, status) {
+  const banner = document.getElementById(bannerId);
+  const text = document.getElementById(textId);
+
+  // Remove all status classes first
+  banner.classList.remove('status-sukses', 'status-pending', 'status-gagal');
+
+  if (status === 'SUKSES') {
+    banner.classList.add('status-sukses');
+    banner.innerHTML = '<i class="fas fa-check-circle"></i> SUKSES';
+    text.style.color = '#065f46'; text.innerText = 'SUKSES';
+  } else if (status === 'PENDING') {
+    banner.classList.add('status-pending');
+    banner.innerHTML = '<i class="fas fa-clock"></i> PENDING';
+    text.style.color = '#92400e'; text.innerText = 'PENDING';
+  } else {
+    banner.classList.add('status-gagal');
+    banner.innerHTML = '<i class="fas fa-times-circle"></i> GAGAL';
+    text.style.color = '#991b1b'; text.innerText = 'GAGAL';
+  }
+}
+
+function getActiveStruk() {
+  return currentType === 'PPOB' ? document.getElementById('struk') : document.getElementById('struk2');
+}
+
+function printStruk() {
+  if (!currentData.id) { 
+    showToast("Buat struk terlebih dahulu!", "fa-exclamation-circle"); 
+    return; 
+  }
+  window.print();
+}
+
+async function downloadStruk() {
+  if (!currentData.id) {
+    showToast("Buat struk terlebih dahulu!", "fa-exclamation-circle");
+    return;
+  }
+
+  showLoading(true);
+
+  try {
+    const strukElement = getActiveStruk();
+
+    const images = strukElement.querySelectorAll('img');
+    await Promise.all(Array.from(images).map(img => {
+      if (img.complete) return Promise.resolve();
+      return new Promise((resolve) => {
+        img.onload = resolve;
+        img.onerror = resolve;
+        setTimeout(resolve, 1000);
+      });
+    }));
+
+    const canvas = await html2canvas(strukElement, {
+      scale: 3, useCORS: true, allowTaint: true, backgroundColor: '#ffffff',
+      logging: false,
+      width: strukElement.offsetWidth, height: strukElement.offsetHeight,
+      x: 0, y: 0, scrollX: 0, scrollY: 0,
+      windowWidth: strukElement.offsetWidth, windowHeight: strukElement.offsetHeight
+    });
+
+    const link = document.createElement('a');
+    link.download = `STRUK_${currentType}_${currentData.id}.png`;
+    link.href = canvas.toDataURL('image/png', 1.0);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    showToast("Struk berhasil disimpan!");
+  } catch (err) {
+    console.error(err);
+    showToast("Gagal menyimpan struk. Coba lagi.", "fa-times-circle");
+  } finally {
+    showLoading(false);
+  }
+}
+
+function simpan() {
+  if (!currentData.id) {
+    showToast("Buat struk terlebih dahulu!", "fa-exclamation-circle");
+    return;
+  }
+
+  if (currentData.status === "SUKSES") {
+    saldo -= currentData.modal;
+    profit += currentData.admin;
+  }
+
+  let data = JSON.parse(localStorage.getItem("trx")) || [];
+  data.push(currentData);
+
+  localStorage.setItem("trx", JSON.stringify(data));
+  localStorage.setItem("saldo", saldo);
+  localStorage.setItem("profit", profit);
+
+  updateInfo();
+  showToast("Transaksi berhasil disimpan!");
+
+  if (historyVisible) loadHistory();
+}
+
+function kirimWA() {
+  if (!currentData.id) {
+    showToast("Buat struk terlebih dahulu!", "fa-exclamation-circle");
+    return;
+  }
+
+  let t = `*STRUK TRANSAKSI VOCHUY*\n` +
+          `------------------------\n` +
+          `ID: ${currentData.id}\n` +
+          `Tipe: ${currentType}\n` +
+          `Tanggal: ${currentData.tgl}\n` +
+          `Waktu: ${currentData.waktu}\n\n` +
+          `Pelanggan: ${currentData.nama}\n` +
+          `No. Tujuan: ${currentData.tujuan}\n` +
+          `Produk: ${currentData.produk}\n` +
+          `Nominal: ${currentData.nominal}\n` +
+          `Harga: ${formatRupiah(currentData.harga)}\n` +
+          `Status: *${currentData.status}*\n\n` +
+          `Terima kasih telah bertransaksi di VOCHUY DIGITAL INDONESIA`;
+
+  window.open("https://wa.me/?text=" + encodeURIComponent(t));
+}
+
+function toggleHistory() {
+  historyVisible = !historyVisible;
+  const section = document.getElementById('historySection');
+  const btnText = document.getElementById('historyBtnText');
+
+  if (historyVisible) {
+    section.style.display = 'block';
+    btnText.innerText = 'Sembunyikan Riwayat';
+    loadHistory();
+    setTimeout(() => section.scrollIntoView({ behavior: 'smooth' }), 100);
+  } else {
+    section.style.display = 'none';
+    btnText.innerText = 'Tampilkan Riwayat';
+  }
+}
+
+function loadHistory() {
+  let data = JSON.parse(localStorage.getItem("trx")) || [];
+  const container = document.getElementById('history');
+
+  if (data.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <i class="fas fa-receipt"></i>
+        <div>Belum ada transaksi</div>
+      </div>`;
+    return;
+  }
+
+  let html = '';
+  data.reverse().forEach(d => {
+    const statusClass = d.status.toLowerCase();
+    const typeClass = d.type.toLowerCase();
+    html += `
+      <div class="history-item">
+        <div class="history-header">
+          <span class="history-id">${d.id}</span>
+          <span class="history-type ${typeClass}">${d.type}</span>
+          <span class="history-status ${statusClass}">${d.status}</span>
+        </div>
+        <div class="history-detail">${d.produk} - ${d.nominal}</div>
+        <div class="history-price">${formatRupiah(d.harga)}</div>
+        <div class="history-profit">+${formatRupiah(d.admin)} profit</div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+/* ===== CLEAR DATA FUNCTIONS ===== */
+function showClearModal() {
+  document.getElementById('clearModal').classList.add('show');
+}
+
+function hideClearModal() {
+  document.getElementById('clearModal').classList.remove('show');
+}
+
+function clearAllData() {
+  localStorage.removeItem("saldo");
+  localStorage.removeItem("profit");
+  localStorage.removeItem("trx");
+
+  saldo = 0;
+  profit = 0;
+  currentData = {};
+
+  updateInfo();
+  hideClearModal();
+  showToast("Semua data berhasil dihapus!", "fa-trash-alt");
+
+  document.getElementById('receiptContainer').style.display = 'none';
+  document.getElementById('historySection').style.display = 'none';
+  historyVisible = false;
+  document.getElementById('historyBtnText').innerText = 'Tampilkan Riwayat';
+
+  document.getElementById('nama').value = '';
+  document.getElementById('tujuan').value = '';
+  document.getElementById('produk').value = '';
+  document.getElementById('nominal').value = '';
+  document.getElementById('modal').value = '';
+  document.getElementById('harga').value = '';
+  document.getElementById('ket').value = '';
+}
+
+(function() {
+  const data = JSON.parse(localStorage.getItem("trx")) || [];
+  if (data.length > 0) {
+    document.getElementById('historyBtnText').innerText = `Tampilkan Riwayat (${data.length})`;
+  }
+})();
+</script>
+
+</body>
+</html>
